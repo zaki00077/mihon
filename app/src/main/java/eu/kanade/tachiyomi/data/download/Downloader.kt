@@ -179,10 +179,6 @@ class Downloader(
         }
         store.clear()
         store.addAll(queueState.value)
-        if (!isRunning) {
-            isPaused = false
-            launchDownloaderJob()
-        }
         failed.size
     }
 
