@@ -43,7 +43,7 @@ jobs:
         run: ./gradlew verifySqlDelightMigration
 
       - name: Run unit tests
-        run: ./gradlew :core:common:testDebugUnitTest :app:testDebugUnitTest
+        run: ./gradlew :core:common:testDebugUnitTest :domain:testDebugUnitTest :app:testDebugUnitTest
 
       - name: Build universal & ABI debug APKs
         run: ./gradlew :app:assembleDebug
