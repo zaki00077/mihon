@@ -18,6 +18,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import mihon.core.common.net.withTransientRetry
 import mihon.data.cache.ChapterCache
 import java.io.FileNotFoundException
 import java.util.concurrent.ConcurrentHashMap
@@ -51,7 +52,9 @@ internal class HttpPageLoader(
      */
     override suspend fun getPages(): List<ReaderPage> {
         val pages = chapterCache.getPageList(chapter.chapter)
-            ?: source.getPageList(chapter.chapter.toSChapter())
+            ?: withTransientRetry(maxRetries = 2) {
+                source.getPageList(chapter.chapter.toSChapter())
+            }
         return pages.mapIndexed { index, page ->
             // Don't trust sources and use our own indexing
             ReaderPage(index, page.url, page.imageUrl, page.musicKey)
@@ -269,7 +272,9 @@ internal class HttpPageLoader(
         try {
             if (page.imageUrl.isNullOrEmpty()) {
                 page.status = Page.State.LoadPage
-                page.imageUrl = source.getImageUrl(page)
+                page.imageUrl = withTransientRetry(maxRetries = 2) {
+                    source.getImageUrl(page)
+                }
             }
             val imageUrl = page.imageUrl!!
 
@@ -280,7 +285,10 @@ internal class HttpPageLoader(
                     page.downloadStream
                 }
                 try {
-                    chapterCache.putImage(imageUrl, source.getImage(page), live)
+                    val response = withTransientRetry(maxRetries = 2) {
+                        source.getImage(page)
+                    }
+                    chapterCache.putImage(imageUrl, response, live)
                         .also { live?.finish() }
                 } catch (e: Throwable) {
                     live?.finish(e)

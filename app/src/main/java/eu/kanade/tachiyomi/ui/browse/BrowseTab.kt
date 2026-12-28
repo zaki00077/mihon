@@ -37,7 +37,7 @@ fun BrowseTab() {
     val state = rememberPagerState { tabs.size }
 
     TabbedScreen(
-        titleRes = MR.strings.browse,
+        titleRes = MR.strings.label_explore,
         tabs = tabs,
         state = state,
         searchQuery = extensionsSearchQuery,

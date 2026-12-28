@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.result.LocalResultEventBus
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.SourceOptionsDialog
 import eu.kanade.presentation.browse.SourcesScreen
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
+import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import mihon.core.navigation.BrowseSourceRoute
@@ -24,6 +26,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun sourcesTab(): TabContent {
     val navigator = LocalNavigator.current
+    val resultEventBus = LocalResultEventBus.current
     val viewModel = metroViewModel<SourcesViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -50,6 +53,10 @@ fun sourcesTab(): TabContent {
                 },
                 onClickPin = viewModel::togglePin,
                 onLongClickItem = viewModel::showSourceDialog,
+                onClickGlobalSearch = { navigator.push(GlobalSearchRoute()) },
+                onClickExtensions = {
+                    resultEventBus.sendResult(BrowseShowExtensionsEvent)
+                },
             )
 
             state.dialog?.let { dialog ->

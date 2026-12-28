@@ -11,6 +11,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.source.interactor.GetEnabledSources
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.ToggleSourcePin
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.SourceUiModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -29,6 +30,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
+import tachiyomi.source.local.isLocal
 import java.util.TreeMap
 import kotlin.time.Duration.Companion.seconds
 
@@ -39,6 +41,7 @@ class SourcesViewModel(
     private val getEnabledSources: GetEnabledSources,
     private val toggleSource: ToggleSource,
     private val toggleSourcePin: ToggleSourcePin,
+    sourcePreferences: SourcePreferences,
 ) : ViewModel() {
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
@@ -51,13 +54,25 @@ class SourcesViewModel(
             logcat(LogPriority.ERROR, it)
             _events.send(Event.FailedFetchingSources)
         }
-        .map(::toSourceUiModels)
+        .map { sources ->
+            val onlineCount = sources.count { !it.isLocal() }
+            val hasLocal = sources.any { it.isLocal() }
+            Triple(toSourceUiModels(sources), onlineCount, hasLocal)
+        }
 
     val state: StateFlow<State> = combine(
         enabledSources,
         dialog,
-    ) { items, dialog ->
-        State(dialog = dialog, isLoading = false, items = items)
+        sourcePreferences.extensionUpdatesCount.changes(),
+    ) { (items, onlineCount, hasLocal), dialog, extensionUpdatesCount ->
+        State(
+            dialog = dialog,
+            isLoading = false,
+            items = items,
+            activeSourceCount = onlineCount,
+            hasLocalSource = hasLocal,
+            extensionUpdatesCount = extensionUpdatesCount,
+        )
     }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
@@ -120,6 +135,9 @@ class SourcesViewModel(
         val dialog: Dialog? = null,
         val isLoading: Boolean = true,
         val items: List<SourceUiModel> = listOf(),
+        val activeSourceCount: Int = 0,
+        val hasLocalSource: Boolean = false,
+        val extensionUpdatesCount: Int = 0,
     ) {
         val isEmpty = items.isEmpty()
     }

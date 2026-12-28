@@ -14,6 +14,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import mihon.core.common.net.withTransientRetry
 import mihon.domain.manga.model.toDomain
 import mihon.domain.source.models.RemoteMangaUpdate
 import tachiyomi.core.common.util.system.logcat
@@ -68,15 +69,20 @@ class UpdateMangaFromRemote(
         try {
             val chapters = chapterRepository.getChapterByMangaId(manga.id)
                 .sortedBy { it.sourceOrder }
-            val update = source.getMangaUpdate(
-                manga = manga.toSManga(),
-                chapters = chapters.map(Chapter::toSChapter),
-                fetchDetails = true,
-                fetchChapters = updateChapters,
-            )
+            val update = withTransientRetry(maxRetries = 2) {
+                source.getMangaUpdate(
+                    manga = manga.toSManga(),
+                    chapters = chapters.map(Chapter::toSChapter),
+                    fetchDetails = true,
+                    fetchChapters = updateChapters,
+                )
+            }
             val newChapters = coroutineScope {
-                val sourceChapters = async { update.chapters() }
-                val fetchedManga = update.manga()
+                val sourceChapters = async {
+                    withTransientRetry(maxRetries = 2) { update.chapters() }
+                        .filter { it.url.isNotBlank() }
+                }
+                val fetchedManga = withTransientRetry(maxRetries = 2) { update.manga() }
                 val remoteManga = if (updateDetails) {
                     fetchedManga
                 } else {

@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.source.model.MangasPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import mihon.core.common.net.withTransientRetry
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
@@ -56,7 +57,9 @@ abstract class BaseSourcePagingSource(
         return try {
             val source = source()
             val mangasPage = withContext(Dispatchers.IO) {
-                requestNextPage(source, page.toInt())
+                withTransientRetry(maxRetries = 2) {
+                    requestNextPage(source, page.toInt())
+                }
                     .takeIf { it.mangas.isNotEmpty() }
                     ?: throw NoResultsException()
             }
