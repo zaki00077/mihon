@@ -3,18 +3,14 @@
     android:height="108dp"
     android:viewportWidth="432"
     android:viewportHeight="432">
-  <group>
-    <clip-path
-        android:pathData="M0,0h432v432h-432z"/>
     <path
-        android:pathData="M0,0h432v432h-432z"
-        android:fillColor="#FAFAFA"/>
+        android:fillColor="#0B3D3E"
+        android:pathData="M0,0h432v432h-432z" />
     <path
-        android:pathData="M322.13,215.5C322.13,272.66 274.64,319 216.07,319C157.49,319 110,272.66 110,215.5C110,158.34 157.49,112 216.07,112C274.64,112 322.13,158.34 322.13,215.5Z"
-        android:fillColor="#F2FAFF"/>
+        android:fillColor="#0F4E4F"
+        android:pathData="M216,66C298.84,66 366,133.16 366,216C366,298.84 298.84,366 216,366C133.16,366 66,298.84 66,216C66,133.16 133.16,66 216,66Z" />
     <path
-        android:pathData="M216.07,299.59C263.66,299.59 302.24,261.94 302.24,215.5C302.24,169.06 263.66,131.41 216.07,131.41C168.47,131.41 129.89,169.06 129.89,215.5C129.89,261.94 168.47,299.59 216.07,299.59ZM216.07,319C274.64,319 322.13,272.66 322.13,215.5C322.13,158.34 274.64,112 216.07,112C157.49,112 110,158.34 110,215.5C110,272.66 157.49,319 216.07,319Z"
-        android:fillColor="#0058A0"
-        android:fillType="evenOdd"/>
-  </group>
+        android:fillColor="#145D5D"
+        android:pathData="M216,108L324,216L216,324L108,216Z"
+        android:fillAlpha="0.32" />
 </vector>

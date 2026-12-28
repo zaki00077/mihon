@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Mihon</string>
+    <string name="app_name">Maktabati</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>
@@ -1109,4 +1109,35 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+
+    <!-- Maktabati -->
+    <string name="maktabati_tagline">Your manga &amp; manhwa library</string>
+    <string name="label_home">Home</string>
+    <string name="label_explore">Explore</string>
+    <string name="home_continue_reading">Continue reading</string>
+    <string name="home_recently_updated">Recently updated</string>
+    <string name="home_latest_chapters">Latest chapters</string>
+    <string name="home_recently_added">Recently added</string>
+    <string name="home_recently_read">Recently read</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_resume_reading">Resume</string>
+    <string name="home_empty_title">Welcome to Maktabati</string>
+    <string name="home_empty_subtitle">Browse sources or add local files to start building your library.</string>
+    <string name="home_explore_action">Explore sources</string>
+    <string name="home_chapter_progress">%1$d / %2$d read</string>
+    <string name="home_reading_progress_percent">%1$d%% read</string>
+    <string name="manga_reading_progress">Reading progress: %1$d / %2$d chapters (%3$d%%)</string>
+    <string name="sources_status_summary">%1$d active sources</string>
+    <string name="sources_status_local_ready">Local ready</string>
+    <string name="sources_status_updates_available">%1$d extension updates</string>
+    <string name="sources_quick_search">Search across all sources…</string>
+    <string name="action_retry_failed">Retry failed (%1$d)</string>
+    <string name="download_queue_status_summary">%1$d active • %2$d queued • %3$d failed</string>
+    <string name="exception_http_forbidden">Access blocked (HTTP 403). Try opening in WebView or check Cloudflare.</string>
+    <string name="exception_http_not_found">Content not found on source (HTTP 404).</string>
+    <string name="exception_http_rate_limited">Too many requests (HTTP 429). Wait a moment and retry.</string>
+    <string name="exception_http_server">Source server error (HTTP %1$d). Please try again later.</string>
+    <string name="exception_timeout">Connection timed out. Check your internet and try again.</string>
+    <string name="exception_ssl">Secure connection failed (SSL error). Check your network or date settings.</string>
+    <string name="exception_source_context">%1$s: %2$s</string>
 </resources>
