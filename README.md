@@ -1,86 +1,67 @@
-<div align="center">
+# Maktabati (مكتبتي)
 
-<a href="https://mihon.app">
-    <img src="./.github/assets/logo.png" alt="Mihon logo" title="Mihon logo" width="80"/>
-</a>
+A modern, fast, bilingual (Arabic & English) manga and manhwa reader for Android, built on top of the [Mihon](https://github.com/mihonapp/mihon) open-source reading engine.
 
-# Mihon [App](#)
+## What's New in Maktabati
 
-### Full-featured reader
-Discover and read manga, webtoons, comics, and more – easier than ever on your Android device.
+- **Maktabati Identity & Visual System**
+  - Custom open-book & golden bookmark adaptive launcher icon (plus monochrome themed icon and splash mark).
+  - Editorial emerald-teal & warm gold Material 3 theme (`MaktabatiColorScheme`) as the default light, dark, and AMOLED theme.
+  - Balanced typography (`MaktabatiTypography`) with generous line heights tailored for both Latin and Arabic scripts.
+  - Preserves `applicationId = app.mihon` intentionally so existing databases, libraries, backups, and OAuth redirect schemes remain compatible in-place.
+- **Redesigned Navigation & Home Hub**
+  - Bottom navigation streamlined to **Home**, **Explore**, **Library**, **Updates**, and **More** (with Reading History accessible directly from Home and More, and existing shortcuts preserved).
+  - New **Home Dashboard** driven purely by live SQLDelight/domain flows:
+    - Continue reading cards with chapter progress bars and one-tap resume into the reader.
+    - Recently updated library carousel.
+    - Latest chapters feed with relative timestamps.
+    - Recently added & recently read carousels.
+- **Library & Manga Details**
+  - Reading progress indicators in Library comfortable grid, Library list, and Manga Details chapter header.
+  - Stable Compose item keys across Library grids and list for smoother scrolling and recomposition.
+- **Explore & Source Reliability**
+  - Quick global search bar and live source status chips (active sources count, local source readiness, extension updates count).
+  - Shared bounded transient retry policy (`withTransientRetry`) with exponential backoff across source paging, remote manga/chapter updates, and reader page loading (`HttpPageLoader`), keeping strict `CancellationException` propagation.
+  - Localized source-aware error messages for HTTP 403/404/429/5xx, timeouts, and SSL errors.
+- **Automatic Chapter Updates**
+  - Bounded `UpdateNotificationDeduplicator` prevents duplicate chapter notifications across worker retries and repeated runs.
+  - Preserves WorkManager battery-not-low, Wi-Fi-only, charging, category filter, and configurable interval constraints.
+- **Download Manager**
+  - Reactive queue status bar showing live active, queued, and failed counts.
+  - One-tap **Retry failed** action that safely resets failed downloads and restarts the download worker.
+- **Full Arabic & English Support**
+  - App name localized as **Maktabati** (English) and **مكتبتي** (Arabic).
+  - Native RTL and LTR layout mirroring (`supportsRtl="true"`, `start`/`end` spacing).
+  - All new Maktabati UI strings added in both `base/strings.xml` and `ar/strings.xml` (889/991 Arabic keys covered; 0 placeholder mismatches).
 
-[![Discord server](https://img.shields.io/discord/1195734228319617024.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/mihon)
-[![GitHub downloads](https://img.shields.io/github/downloads/mihonapp/mihon/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://mihon.app/download)
+## Free APK Builds (GitHub Actions)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mihonapp/mihon/build.yml?labelColor=27303D)](https://github.com/mihonapp/mihon/actions/workflows/build_push.yml)
-[![License: Apache-2.0](https://img.shields.io/github/license/mihonapp/mihon?labelColor=27303D&color=0877d2)](/LICENSE)
-[![Translation status](https://img.shields.io/weblate/progress/mihon?labelColor=27303D&color=946300)](https://hosted.weblate.org/engage/mihon/)
+No paid services or signing secrets are required. The workflow [`.github/workflows/maktabati-apk.yml`](.github/workflows/maktabati-apk.yml) runs on free `ubuntu-latest` GitHub-hosted runners whenever changes are pushed to `maktabati-development` (or manually via **Actions → Run workflow**).
 
-## Download
+It runs:
+1. `./gradlew spotlessCheck`
+2. `./gradlew verifySqlDelightMigration`
+3. `./gradlew :core:common:testDebugUnitTest :app:testDebugUnitTest`
+4. `./gradlew :app:assembleDebug`
 
-[![Mihon Stable](https://img.shields.io/github/release/mihonapp/mihon.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://mihon.app/download)
-[![Mihon Beta](https://img.shields.io/github/v/release/mihonapp/mihon-preview.svg?maxAge=3600&label=Beta&labelColor=2c2c47&color=1c1c39)](https://mihon.app/download)
+And uploads downloadable artifacts:
+- `Maktabati-universal-debug-<sha>`
+- `Maktabati-arm64-v8a-debug-<sha>`
 
-*Requires Android 8.0 or higher.*
+## Building Locally
 
-## Features
+Requirements: JDK 21 and Android SDK with Platform `37.2` and Build-Tools `36.0.0`.
 
-<div align="left">
+```bash
+./gradlew spotlessCheck verifySqlDelightMigration
+./gradlew :core:common:testDebugUnitTest :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
 
-* Local reading of content.
-* A configurable reader with multiple viewers, reading directions and other settings.
-* Tracker support: [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one), [Bangumi](https://bgm.tv/), and [Hikka](https://hikka.io/) support.
-* Categories to organize your library.
-* Light and dark themes.
-* Schedule updating your library for new chapters.
-* Create backups locally to read offline or to your desired cloud service.
-* Plus much more...
+## Development Status
 
-</div>
+See [PROGRESS.md](PROGRESS.md) for module breakdown, verification results, and honest environment notes.
 
-## Contributing
+## Upstream Credits & License
 
-[Code of conduct](./CODE_OF_CONDUCT.md) · [Contributing guide](./CONTRIBUTING.md)
-
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
-
-Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://mihon.app/changelogs/) and the already opened [issues](https://github.com/mihonapp/mihon/issues); if you got any questions, join our [Discord server](https://discord.gg/mihon).
-
-
-### Repositories
-
-[![mihonapp/website - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=website&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/website/)
-[![mihonapp/bitmap.kt - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=bitmap.kt&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/bitmap.kt/)
-
-### Credits
-
-Thank you to all the people who have contributed!
-
-<a href="https://github.com/mihonapp/mihon/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=mihonapp/mihon" alt="Mihon app contributors" title="Mihon app contributors" width="800"/>
-</a>
-
-### Disclaimer
-
-The developer(s) of this application does not have any affiliation with the content providers available, and this application hosts zero content.
-
-### License
-
-<pre>
-Copyright © 2015 Javier Tomás
-Copyright © 2024 Mihon Open Source Project
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-</pre>
-
-</div>
+Maktabati is a fork of [Mihon](https://github.com/mihonapp/mihon) and remains licensed under the [Apache License 2.0](LICENSE).
