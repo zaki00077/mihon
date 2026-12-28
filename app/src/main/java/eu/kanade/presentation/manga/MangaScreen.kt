@@ -424,6 +424,7 @@ private fun MangaScreenSmallImpl(
                             enabled = !isAnySelected,
                             chapterCount = chapters.size,
                             missingChapterCount = state.missingChapterCount,
+                            readCount = chapters.count { it.chapter.read },
                             onClick = onFilterClicked,
                         )
                     }
@@ -651,6 +652,7 @@ fun MangaScreenLargeImpl(
                                     enabled = !isAnySelected,
                                     chapterCount = chapters.size,
                                     missingChapterCount = state.missingChapterCount,
+                                    readCount = chapters.count { it.chapter.read },
                                     onClick = onFilterButtonClicked,
                                 )
                             }

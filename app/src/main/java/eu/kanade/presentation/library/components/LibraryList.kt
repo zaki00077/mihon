@@ -40,6 +40,7 @@ internal fun LibraryList(
 
         items(
             items = items,
+            key = { it.libraryManga.id },
             contentType = { "library_list_item" },
         ) { libraryItem ->
             val manga = libraryItem.libraryManga.manga
@@ -67,6 +68,13 @@ internal fun LibraryList(
                     { onClickContinueReading(libraryItem.libraryManga) }
                 } else {
                     null
+                },
+                readingProgress = libraryItem.libraryManga.let { lib ->
+                    if (lib.hasStarted && lib.totalChapters > 0L) {
+                        lib.readCount.toFloat() / lib.totalChapters.toFloat()
+                    } else {
+                        null
+                    }
                 },
             )
         }
