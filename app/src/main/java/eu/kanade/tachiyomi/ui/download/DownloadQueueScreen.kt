@@ -1,14 +1,21 @@
 package eu.kanade.tachiyomi.ui.download
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.rememberTopAppBarState
@@ -38,6 +45,7 @@ import eu.kanade.presentation.download.DownloadQueueList
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Sort
+import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.roundedfilled.Pause
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.i18n.MR
@@ -54,6 +62,7 @@ fun DownloadQueueScreen() {
     val downloadCount by remember {
         derivedStateOf { downloadList.sumOf { it.downloads.size } }
     }
+    val statusCounts by viewModel.statusCounts.collectAsStateWithLifecycle()
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     var fabExpanded by remember { mutableStateOf(true) }
@@ -223,16 +232,61 @@ fun DownloadQueueScreen() {
             return@Scaffold
         }
 
-        DownloadQueueList(
-            sections = downloadList,
-            lazyListState = rememberLazyListState(),
-            contentPadding = contentPadding,
-            onReorder = viewModel::reorder,
-            onMove = viewModel::move,
-            onMoveSeries = viewModel::moveSeries,
-            onCancel = { viewModel.cancel(listOf(it)) },
-            onCancelSeries = viewModel::cancelSeries,
-            modifier = Modifier.nestedScroll(nestedScrollConnection),
-        )
+        val (activeCount, queuedCount, failedCount) = statusCounts
+        Column(
+            modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(
+                            MR.strings.download_queue_status_summary,
+                            activeCount,
+                            queuedCount,
+                            failedCount,
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (failedCount > 0) {
+                        TextButton(onClick = viewModel::retryFailed) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(MR.strings.action_retry_failed, failedCount),
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(start = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            DownloadQueueList(
+                sections = downloadList,
+                lazyListState = rememberLazyListState(),
+                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                onReorder = viewModel::reorder,
+                onMove = viewModel::move,
+                onMoveSeries = viewModel::moveSeries,
+                onCancel = { viewModel.cancel(listOf(it)) },
+                onCancelSeries = viewModel::cancelSeries,
+                modifier = Modifier
+                    .weight(1f)
+                    .nestedScroll(nestedScrollConnection),
+            )
+        }
     }
 }

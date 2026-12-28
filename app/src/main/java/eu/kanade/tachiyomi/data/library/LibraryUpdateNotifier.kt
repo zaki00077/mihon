@@ -169,7 +169,7 @@ class LibraryUpdateNotifier(
         ) {
             setContentTitle(context.pluralStringResource(MR.plurals.notification_update_error, failed, failed))
             setContentText(context.stringResource(MR.strings.action_show_errors))
-            setSmallIcon(R.drawable.ic_mihon)
+            setSmallIcon(R.drawable.ic_maktabati)
 
             setContentIntent(NotificationReceiver.openErrorLogPendingActivity(context, uri))
         }
@@ -181,27 +181,36 @@ class LibraryUpdateNotifier(
      * @param updates a list of manga with new updates.
      */
     suspend fun showUpdateNotifications(updates: List<Pair<Manga, Array<Chapter>>>) {
+        val freshUpdates = updates.mapNotNull { (manga, chapters) ->
+            val freshIds = notificationDeduplicator.filterUnnotified(chapters.map { it.id })
+            val freshChapters = chapters.filter { it.id in freshIds }.toTypedArray()
+            if (freshChapters.isEmpty()) null else manga to freshChapters
+        }
+        if (freshUpdates.isEmpty()) {
+            return
+        }
+
         // Parent group notification
         context.notify(
             Notifications.ID_NEW_CHAPTERS,
             Notifications.CHANNEL_NEW_CHAPTERS,
         ) {
             setContentTitle(context.stringResource(MR.strings.notification_new_chapters))
-            if (updates.size == 1 && !securityPreferences.hideNotificationContent.get()) {
-                setContentText(updates.first().first.title.chop(NOTIF_TITLE_MAX_LEN))
+            if (freshUpdates.size == 1 && !securityPreferences.hideNotificationContent.get()) {
+                setContentText(freshUpdates.first().first.title.chop(NOTIF_TITLE_MAX_LEN))
             } else {
                 setContentText(
                     context.pluralStringResource(
                         MR.plurals.notification_new_chapters_summary,
-                        updates.size,
-                        updates.size,
+                        freshUpdates.size,
+                        freshUpdates.size,
                     ),
                 )
 
                 if (!securityPreferences.hideNotificationContent.get()) {
                     setStyle(
                         NotificationCompat.BigTextStyle().bigText(
-                            updates.joinToString("\n") {
+                            freshUpdates.joinToString("\n") {
                                 it.first.title.chop(NOTIF_TITLE_MAX_LEN)
                             },
                         ),
@@ -209,7 +218,7 @@ class LibraryUpdateNotifier(
                 }
             }
 
-            setSmallIcon(R.drawable.ic_mihon)
+            setSmallIcon(R.drawable.ic_maktabati)
             setLargeIcon(notificationBitmap)
 
             setGroup(Notifications.GROUP_NEW_CHAPTERS)
@@ -224,7 +233,7 @@ class LibraryUpdateNotifier(
         // Per-manga notification
         if (!securityPreferences.hideNotificationContent.get()) {
             context.notify(
-                updates.map { (manga, chapters) ->
+                freshUpdates.map { (manga, chapters) ->
                     NotificationManagerCompat.NotificationWithIdAndTag(
                         manga.id.hashCode(),
                         createNewChaptersNotification(manga, chapters),
@@ -243,7 +252,7 @@ class LibraryUpdateNotifier(
             setContentText(description)
             setStyle(NotificationCompat.BigTextStyle().bigText(description))
 
-            setSmallIcon(R.drawable.ic_mihon)
+            setSmallIcon(R.drawable.ic_maktabati)
 
             if (icon != null) {
                 setLargeIcon(icon)
@@ -393,6 +402,8 @@ class LibraryUpdateNotifier(
     companion object {
         const val HELP_WARNING_URL =
             "https://mihon.app/docs/faq/library#why-am-i-warned-about-large-bulk-updates-and-downloads"
+
+        private val notificationDeduplicator = UpdateNotificationDeduplicator()
     }
 }
 

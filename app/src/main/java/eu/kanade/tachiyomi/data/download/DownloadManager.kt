@@ -84,6 +84,17 @@ class DownloadManager(
     }
 
     /**
+     * Re-queues all failed downloads and ensures the download worker starts if any were re-queued.
+     */
+    suspend fun retryFailedDownloads(): Int {
+        val retried = downloader.retryFailed()
+        if (retried > 0 && !downloader.isRunning) {
+            startDownloads()
+        }
+        return retried
+    }
+
+    /**
      * Returns the download from queue if the chapter is queued for download
      * else it will return null which means that the chapter is not queued for download
      *

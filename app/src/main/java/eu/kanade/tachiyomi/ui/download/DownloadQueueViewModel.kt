@@ -13,6 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -35,6 +38,30 @@ class DownloadQueueViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), emptyList())
 
+    val statusCounts: StateFlow<DownloadQueueCounts> = downloadManager.queueState
+        .flatMapLatest { downloads ->
+            if (downloads.isEmpty()) {
+                flowOf(DownloadQueueCounts())
+            } else {
+                combine(downloads.map(Download::statusFlow)) { states ->
+                    var active = 0
+                    var queued = 0
+                    var failed = 0
+                    for (status in states) {
+                        when (status) {
+                            Download.State.DOWNLOADING -> active += 1
+                            Download.State.QUEUE -> queued += 1
+                            Download.State.ERROR -> failed += 1
+                            else -> {}
+                        }
+                    }
+                    DownloadQueueCounts(active = active, queued = queued, failed = failed)
+                }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), DownloadQueueCounts())
+
     val isDownloaderRunning = downloadManager.isDownloaderRunning
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), false)
 
@@ -48,6 +75,10 @@ class DownloadQueueViewModel(
 
     fun clearQueue() {
         viewModelScope.launch { downloadManager.clearQueue() }
+    }
+
+    fun retryFailed() {
+        viewModelScope.launch { val _ = downloadManager.retryFailedDownloads() }
     }
 
     fun reorder(downloads: List<Download>) {
@@ -104,6 +135,13 @@ class DownloadQueueViewModel(
         )
     }
 }
+
+@Immutable
+data class DownloadQueueCounts(
+    val active: Int = 0,
+    val queued: Int = 0,
+    val failed: Int = 0,
+)
 
 /**
  * Downloads of the queue from one source.

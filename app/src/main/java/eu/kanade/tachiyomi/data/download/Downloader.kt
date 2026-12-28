@@ -164,6 +164,28 @@ class Downloader(
         notifier.dismissProgress()
     }
 
+    /**
+     * Resets all failed downloads back to queued state.
+     *
+     * @return number of failed downloads re-queued.
+     */
+    suspend fun retryFailed(): Int = lock.withLock {
+        val failed = queueState.value.filter { it.status == Download.State.ERROR }
+        if (failed.isEmpty()) return@withLock 0
+
+        failed.forEach {
+            it.status = Download.State.QUEUE
+            it.pages = null
+        }
+        store.clear()
+        store.addAll(queueState.value)
+        if (!isRunning) {
+            isPaused = false
+            launchDownloaderJob()
+        }
+        failed.size
+    }
+
     private fun startLocked(): Boolean {
         if (isRunning || queueState.value.isEmpty()) {
             return false
